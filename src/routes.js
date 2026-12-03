@@ -29,10 +29,10 @@ const router = new Router();
 //init
 router.post('/users', UserControllers.store);
 router.post('/Login', LoginControllers.store);
-//Home
+//Home - rotas públicas
 router.get('/listProducts', ProdutsControllers.index);
 router.get('/listCategories', CategoryControllers.index);
-//Users
+//Users - rotas protegidas
 router.use(authMidllewares);
 router.post('/Pedidos', PedidosControllers.store);
 router.put('/Pedidos/:id', PedidosControllers.update);
