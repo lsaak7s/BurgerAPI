@@ -1,0 +1,7 @@
+name: Security
+on: [push, pull_request]
+
+jobs:
+  security:
+    uses: lsaak7s/security-workflows/.github/workflows/reusable-security.yml@main
+    secrets: inherit
