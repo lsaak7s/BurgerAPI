@@ -31,7 +31,13 @@ class PedidosControllers {
 			return res.status(400).json({ error: error.errors });
 		}
 		try {
-			const { userid, username } = req;
+			const { userid, username } = req.user || {};
+
+			if (!userid) {
+				return res
+					.status(401)
+					.json({ error: 'Usuário não autenticado corretamente.' });
+			}
 			const { products } = req.body;
 			const idProducts = products.map((product) => product.id);
 			const fidProducts = await Product.findAll({
