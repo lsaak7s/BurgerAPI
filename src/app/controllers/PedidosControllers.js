@@ -28,10 +28,18 @@ class PedidosControllers {
 		try {
 			schema.validateSync(req.body, { abortEarly: false, strict: true });
 		} catch (error) {
-			return res.status(400).json({ error: error.errors });
+			return res.status(400).json({ error: error.errors.join(', ') });
 		}
+
 		try {
-			const { userid, username } = req;
+			const { userid, username } = req.user || {};
+
+			if (!userid) {
+				return res
+					.status(401)
+					.json({ error: 'Usuário não autenticado corretamente.' });
+			}
+
 			const { products } = req.body;
 			const idProducts = products.map((product) => product.id);
 			const fidProducts = await Product.findAll({
@@ -44,6 +52,12 @@ class PedidosControllers {
 					attributes: ['name'],
 				},
 			});
+
+			if (fidProducts.length !== products.length) {
+				return res
+					.status(400)
+					.json({ error: 'Alguns produtos não foram encontrados.' });
+			}
 
 			const newProducts = fidProducts.map((product) => {
 				const quantity =
@@ -58,6 +72,7 @@ class PedidosControllers {
 				};
 				return newProduct;
 			});
+
 			const pedido = {
 				user: {
 					id: userid,
@@ -66,10 +81,12 @@ class PedidosControllers {
 				products: newProducts,
 				status: 'Pedido feito chefe',
 			};
+
 			const newPedido = await Pedidos.create(pedido);
 			return res.status(201).json(newPedido);
 		} catch (error) {
-			res.status(400).json({ error: error.message });
+			console.error('Erro ao criar pedido:', error);
+			return res.status(500).json({ error: 'Erro interno do servidor.' });
 		}
 	}
 	async update(req, res) {
